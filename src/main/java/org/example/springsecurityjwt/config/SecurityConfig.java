@@ -1,6 +1,7 @@
 package org.example.springsecurityjwt.config;
 
 import lombok.AllArgsConstructor;
+import org.example.springsecurityjwt.exception.ExceptionHandlerFilter;
 import org.example.springsecurityjwt.filter.LoggingFilter;
 import org.example.springsecurityjwt.service.OurUserDetailedService;
 import org.springframework.context.annotation.Bean;
@@ -24,9 +25,11 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableMethodSecurity(prePostEnabled = true)
 @AllArgsConstructor
 public class SecurityConfig {
+
     private final OurUserDetailedService ourUserDetailedService;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final LoggingFilter loggingFilter;
+    private final ExceptionHandlerFilter exceptionHandlerFilter;
 
 
     @Bean
@@ -40,8 +43,9 @@ public class SecurityConfig {
                 .sessionManagement(session
                         -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())
-                .addFilterBefore(loggingFilter, JwtAuthenticationFilter.class)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(loggingFilter, JwtAuthenticationFilter.class)
+                .addFilterBefore(exceptionHandlerFilter, JwtAuthenticationFilter.class)
                 .requiresChannel(channel
                         -> channel.anyRequest().requiresSecure());
 
